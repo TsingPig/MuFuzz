@@ -1,0 +1,53 @@
+<mujoco model="fr3">
+  <compiler angle="radian"/>
+
+  <asset>
+    <mesh name="38f31f7381_link0" content_type="model/stl" file="38f31f7381_link0.stl"/>
+    <mesh name="08df39dde4_link1" content_type="model/stl" file="08df39dde4_link1.stl"/>
+    <mesh name="48588c42ab_link2" content_type="model/stl" file="48588c42ab_link2.stl"/>
+    <mesh name="c8b2d5e9b7_link3" content_type="model/stl" file="c8b2d5e9b7_link3.stl"/>
+    <mesh name="5f8add663c_link4" content_type="model/stl" file="5f8add663c_link4.stl"/>
+    <mesh name="ced8451dfe_link5" content_type="model/stl" file="ced8451dfe_link5.stl"/>
+    <mesh name="6bcb15b9ee_link6" content_type="model/stl" file="6bcb15b9ee_link6.stl"/>
+    <mesh name="86d27ce679_link7" content_type="model/stl" file="86d27ce679_link7.stl"/>
+  </asset>
+
+  <worldbody>
+    <geom name="fr3_link0_collision" type="mesh" mesh="38f31f7381_link0"/>
+    <body name="fr3_link1" pos="0 0 0.333">
+      <inertial pos="4.128e-07 -0.0181251 -0.0386036" quat="0.998098 -0.0605364 0.00380499 0.0110109" mass="2.92747" diaginertia="0.0239286 0.0227246 0.00610634"/>
+      <joint name="fr3_joint1" pos="0 0 0" axis="0 0 1" range="-2.9007 2.9007" actuatorfrcrange="-87 87" damping="0.003" frictionloss="0.2"/>
+      <geom name="fr3_link1_collision" type="mesh" mesh="08df39dde4_link1"/>
+      <body name="fr3_link2" quat="0.707107 -0.707107 0 0">
+        <inertial pos="0.00318289 -0.0743222 0.00881461" quat="0.502599 0.584437 -0.465998 0.434366" mass="2.93554" diaginertia="0.0629567 0.0411924 0.0246371"/>
+        <joint name="fr3_joint2" pos="0 0 0" axis="0 0 1" range="-1.8361 1.8361" actuatorfrcrange="-87 87" damping="0.003" frictionloss="0.2"/>
+        <geom name="fr3_link2_collision" type="mesh" mesh="48588c42ab_link2"/>
+        <body name="fr3_link3" pos="0 -0.316 0" quat="0.707107 0.707107 0 0">
+          <inertial pos="0.0407016 -0.00482006 -0.0289731" quat="0.921025 -0.244161 0.155272 0.260745" mass="2.2449" diaginertia="0.0267409 0.0189869 0.0171587"/>
+          <joint name="fr3_joint3" pos="0 0 0" axis="0 0 1" range="-2.9007 2.9007" actuatorfrcrange="-87 87" damping="0.003" frictionloss="0.2"/>
+          <geom name="fr3_link3_collision" type="mesh" mesh="c8b2d5e9b7_link3"/>
+          <body name="fr3_link4" pos="0.0825 0 0" quat="0.707107 0.707107 0 0">
+            <inertial pos="-0.0459101 0.0630493 -0.00851879" quat="0.438018 0.803311 0.00937812 0.403414" mass="2.6156" diaginertia="0.05139 0.0372717 0.0160047"/>
+            <joint name="fr3_joint4" pos="0 0 0" axis="0 0 1" range="-3.077 -0.1169" actuatorfrcrange="-87 87" damping="0.003" frictionloss="0.2"/>
+            <geom name="fr3_link4_collision" type="mesh" mesh="5f8add663c_link4"/>
+            <body name="fr3_link5" pos="-0.0825 0.384 0" quat="0.707107 -0.707107 0 0">
+              <inertial pos="-0.00160396 0.0292536 -0.0972966" quat="0.919031 0.125604 0.0751531 -0.366003" mass="2.32712" diaginertia="0.0579335 0.0449144 0.0130634"/>
+              <joint name="fr3_joint5" pos="0 0 0" axis="0 0 1" range="-2.8763 2.8763" actuatorfrcrange="-12 12" damping="0.003" frictionloss="0.2"/>
+              <geom name="fr3_link5_collision" type="mesh" mesh="ced8451dfe_link5"/>
+              <body name="fr3_link6" quat="0.707107 0.707107 0 0">
+                <inertial pos="0.0597131 -0.0410295 -0.0101693" quat="0.621301 0.552665 0.510011 0.220081" mass="1.81704" diaginertia="0.0175039 0.0161123 0.00193529"/>
+                <joint name="fr3_joint6" pos="0 0 0" axis="0 0 1" range="0.4398 4.6216" actuatorfrcrange="-12 12" damping="0.003" frictionloss="0.2"/>
+                <geom name="fr3_link6_collision" type="mesh" mesh="6bcb15b9ee_link6"/>
+                <body name="fr3_link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
+                  <inertial pos="0.00452258 0.00862619 -0.0161633" quat="0.727579 0.0978688 -0.24906 0.63168" mass="0.627143" diaginertia="0.000223836 0.000223642 5.64132e-07"/>
+                  <joint name="fr3_joint7" pos="0 0 0" axis="0 0 1" range="-3.0508 3.0508" actuatorfrcrange="-12 12" damping="0.003" frictionloss="0.2"/>
+                  <geom name="fr3_link7_collision" type="mesh" mesh="86d27ce679_link7"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

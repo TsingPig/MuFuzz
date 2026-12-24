@@ -1,0 +1,162 @@
+# ---------------------------------------------------------------------------
+# RL experiment / training / reward defaults
+# ---------------------------------------------------------------------------
+# These sections are ONLY consulted when `tools/run_rl_experiment.py` or
+# `tools/train_rl.py` are invoked with `--config <path>`. When no `--config`
+# is supplied the CLI keeps its original argparse defaults verbatim, so
+# loading this file is fully opt-in and behaviour-preserving.
+#
+# Layering order (later wins, explicit CLI flags always win):
+#   argparse defaults
+#     < configs/default.yaml (this file)
+#     < configs/reward_profiles/<profile>.yaml  (auto, if file exists)
+#     < <experiment yaml from --config>
+#     < explicit CLI flags
+# ---------------------------------------------------------------------------
+
+experiment:
+  preset: laptop_3060
+  # null = inherit the script's argparse/preset default.
+  episodes: null
+  budget: null                 # train_rl single-seed alias; null -> episodes/default
+  horizon: null
+  seeds: null
+  seed_base: 2026
+  device: auto
+  out_dir: null
+  run_level: null              # config auto-name: experiments/beta_<run_level>_<STAMP>
+  baseline_budget: null         # null -> preset; "same" mirrors --episodes
+  baseline_horizon: null
+  update_interval: null
+  checkpoint_every: null
+  algo: actor_critic
+  resume: false
+  include_envs: true
+  allow_incomplete_curated: false
+  no_baselines: false
+  no_actor_critic: false
+  no_aggregate: false
+  fair_budget: null             # "same" or integer
+  method: all                   # all | actor_critic | random | rule | weighted
+  oracle_mode: adaptive         # adaptive = legacy selector oracle_filter behavior
+  tag: null
+  max_workers: 1
+  worker_thread_limit: null       # null -> auto: 1 when max_workers > 1, 0 when serial
+  parallel_scope: method_seed
+  diagnosis: false
+  skip_heavy_plots: false
+
+training:
+  reward_profile: current
+  normalize_reward: false
+  reward_norm_momentum: 0.99
+  reward_clip: 10.0
+  warm_start: none
+  warm_start_episodes: 0
+  bc_epochs: 5
+  bc_lr: 0.001
+  exploration_mix: 0.0
+  fallback_selector: rule
+  mix_schedule: constant
+  train_on_fallback: false
+  # Optimiser; null -> argparse default of the script
+  lr: null
+  entropy_coef: null
+  entropy_min: 0.0
+  entropy_anneal: 0.0
+  value_coef: null
+  max_grad_norm: null
+  lr_scheduler: none
+  # ---- A2 anti-collapse (per-mutator EMA logit penalty + diversity bonus) ----
+  # Both knobs default to 0 (= disabled) so legacy runs reproduce bit-for-bit.
+  # See src/rl/actor_critic.py:select_action / update for semantics and
+  # _docs/rl/mufuzz_actor_critic_latex_formulas.md for the loss expression.
+  mutator_freq_ema_momentum: 0.995
+  mutator_freq_threshold: 0.18
+  mutator_freq_penalty: 0.0
+  mutator_diversity_coef: 0.0
+
+# Reward shaping params (passed verbatim to src.rl.reward_profiles.adapt_reward).
+# Only consumed by profiles that opt in (e.g. beta_main_reward).
+# Legacy profiles ignore these values and keep their hard-coded behaviour.
+reward:
+  profile: current
+  params: {}
+
+# ===========================================================================
+# Non-RL sections used by other tooling (fetch_seeds.py, build_seeds2.py, etc.)
+# ===========================================================================
+
+seeds:
+  curated_dir: seeds/curated
+  quarantine_dir: seeds/_quarantine
+  pattern: "*.xml"
+  # L0 is intentionally high-fidelity: real robot models from public,
+  # source-traceable repositories. Toy/classic benchmark actors from MuJoCo,
+  # dm_control, MJX test data, and dm_control_suite mirrors are retained only
+  # as assets/pool artifacts by tools/fetch_seeds.py, not as curated actors.
+  # Caps bound the *high-fidelity actor* count per source; non-actors and
+  # demoted low-fidelity examples are auto-routed to seeds/_assets/ or _pool.
+  per_source_cap:
+    mujoco: 0              # toy/demo engine examples -> not L0 main
+    menagerie: 200         # whole-robot xmls + scene*.xml across all robots
+    dm_control: 0          # classic RL benchmark morphology -> not L0 main
+    gym_robotics: 12       # Fetch + Shadow Hand task actors only
+    mujoco_mpc: 8          # retained only when classifier recognizes a real robot
+    robosuite: 30          # robots + grippers + multi-arm scenes
+    mjx: 0                 # replicated/test_data actors -> not L0 main
+    robocasa: 12           # most robocasa is fixtures -> _assets
+    libero: 8              # libero is mostly objects/scenes -> _assets
+    mimicgen: 8
+    safety_gymnasium: 4    # Doggo/Shadow-Hand only; Point/Car/Ant demoted
+    myosuite: 30           # musculoskeletal hand/arm/leg variants
+    mujoco_playground: 0   # dm_control_suite standalone subset -> not L0 main
+  # Per-source patterns/preferences (extra hints; consumed by fetch_seeds.py).
+  prefer_keywords:
+    menagerie: ["unitree", "spot", "anymal", "cassie", "humanoid", "shadow_hand",
+          "franka", "ur5e", "ur10e", "kinova", "xarm", "piper", "aloha"]
+    dm_control: []
+    mujoco_mpc: ["panda", "quadruped", "humanoid", "manipulation"]
+    robosuite: ["robots", "grippers", "panda", "ur5e", "spot", "xarm", "tiago"]
+    robocasa: ["kitchen", "stove", "sink", "microwave", "fridge"]
+    libero: ["kitchen", "study", "living"]
+    mimicgen: ["coffee", "stack", "threading", "square"]
+    myosuite: ["hand", "arm", "leg", "elbow"]
+
+mutators:
+  # Order = canonical action index for downstream RL
+  - STRUCT_GROW_LINK
+  - STRUCT_SHRINK
+  - STRUCT_DUPLICATE_SUBTREE
+  - MUTATE_GEOM_SHAPE
+  - MUTATE_GEOM_SIZE
+  - MUTATE_INERTIAL
+  - MUTATE_JOINT_TYPE
+  - MUTATE_JOINT_LIMIT
+  - MUTATE_DAMPING_FRICTION
+  - MUTATE_FRICTION
+  - MUTATE_SOLREF_SOLIMP
+  - MUTATE_CONTACT_MARGIN
+  - ACTUATOR_ADD
+  - ACTUATOR_MUTATE_RANGE
+  - ACTUATOR_DELETE
+  - EQUALITY_ADD
+  - TENDON_ADD
+  - MUTATE_TIMESTEP
+  - MUTATE_INTEGRATOR
+  - MUTATE_SOLVER_ITER
+  - SET_QPOS_RUNTIME
+  - SET_QVEL_RUNTIME
+  - SET_CTRL_RUNTIME
+
+validity:
+  # Intensity modes that are deliberately invalid-but-parseable.
+  # CI gate skips these; runtime test ensures they don't crash mj_loadXML.
+  invalid_parseable_whitelist:
+    - nan_inf
+    - negative_principal
+    - singular_zero_range
+    - boundary_neg_eps
+    - over_constrain_pair
+  # Maximum compile time per validation in seconds (sanity bound).
+  compile_timeout_sec: 5

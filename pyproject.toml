@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mujoco-rl-fuzz-2"
+version = "0.0.1a"
+description = "MuFuzz: an RL-guided fuzzing framework for auditing MuJoCo model assets"
+requires-python = ">=3.9"
+dependencies = [
+    "mujoco>=3.2.0",
+    "lxml>=5.1",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-xdist>=3", "isort>=5.13"]
+# torch is intentionally a loose range so the same project metadata works for
+# the CPU (2.5.1+cpu) baseline as well as the CUDA wheels needed for newer
+# GPUs (e.g. Blackwell / RTX 50 series needs torch >= 2.7 on cu128).
+# Install the right wheel via tools/bootstrap_venv.ps1 -WithTrain or one of
+# the requirements-train-*.txt files.
+train = ["torch>=2.5,<2.9", "matplotlib>=3.10"]
+open-env = [
+    "playground>=0.2.0; python_version >= '3.11'",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,58 @@
+# Reward profile: beta_main_reward
+#
+# Production beta reward profile. Goals:
+#   - severely punish repeated buglike families (was visibly under-penalised
+#     in operator_anticollapse 1500x4 / beta_main 1500x5 runs);
+#   - reward NEW buglike families and NEW behaviour signatures more heavily,
+#     so the policy is pulled toward unexplored families;
+#   - clip the oracle severity term so a single high-severity oracle does
+#     not dominate gradients;
+#   - move every magic number from src/rl/reward_profiles.py into config.
+#
+# All these values are surfaced as `profile_terms` in rewards.jsonl, so
+# downstream diagnosis scripts can read them without re-deriving anything.
+
+reward:
+  profile: beta_main_reward
+  params:
+    # Severity is clipped BEFORE entering the positive block.
+    oracle_severity_clip: 2.0
+
+    # Flat bonus for any buglike episode (down from +1.0 in v1).
+    generic_buglike_bump: 0.3
+
+    # First time a buglike family is hit -> big bonus.
+    new_buglike_family_bonus: 2.0
+
+    # First time a behavior_signature is hit -> medium bonus.
+    new_behavior_signature_bonus: 1.0
+
+    # Family repeat penalty:  -min(cap, scale * repeat^mode)
+    # Tightened 2026-05-28: previous (scale=0.25, cap=3.0) let net reward
+    # stay positive even after repeat>=144 episodes. New values reach cap
+    # at repeat=144 under sqrt and at repeat=36 contribute -3.0 already.
+    family_repeat_penalty_scale: 0.5
+    family_repeat_penalty_cap: 6.0
+    family_repeat_penalty_mode: sqrt        # sqrt | linear
+
+    # Recent-combo penalty: -min(cap, scale * recent_combo_repeat)
+    recent_combo_penalty_scale: 0.15
+    recent_combo_penalty_cap: 1.5
+
+    # Extra unsupported penalty per unsupported/skipped oracle this episode.
+    unsupported_extra_penalty_scale: 0.10
+
+    # Extra penalty when raw breakdown already marked a duplicate signature.
+    duplicate_signature_extra_penalty: 0.20
+
+    # Demote pure-instability findings. When every failed/errored oracle in
+    # an episode is just ``instability`` (symptom, not a reportable bug
+    # class), multiply both ``generic_buglike_bump`` and
+    # ``new_buglike_family_bonus`` by this factor. 1.0 = no change.
+    # Tightened 2026-05-28 from 0.3 -> 0.05 because
+    # beta_main_l0_oracle10_full_20260528_155326 showed the
+    # instability+mass_inertia||SET_QPOS/QVEL_RUNTIME combo bypassed the
+    # gate (mass_inertia name broke all(==instability)). The demotion now
+    # also fires for stress runtime mutators at high intensity, see
+    # src/rl/reward_profiles.py.
+    pure_instability_bump_scale: 0.05
