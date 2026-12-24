@@ -4,7 +4,7 @@ Artifact for *MuFuzz: RL-Guided Physics-Aware Fuzzing for MuJoCo Robotics Simula
 
 ## Run on the bundled Humanoid seed
 
-From the repository root:
+Run these commands from the repository root.
 
     python -m pip install -e ".[train]" "mujoco==3.9.0"
     python tools/fuzz/run_selector_fuzz.py --selector rule --budget 4 --horizon 10 --layer actor --source dm_control --allow-incomplete-curated --out-dir runs/rule
